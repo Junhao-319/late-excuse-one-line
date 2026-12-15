@@ -1,25 +1,43 @@
-"""Entry for make.fun bounty: The Funniest One-Line Excuse for Being Late.
+"""Umbrella weather: the excuse for being late.
 
-Writes the entry text to /output/entry.txt (UTF-8, 1-140 characters).
-ENTRY_OUT overrides the path for local testing only.
+Leaving early was the plan. Going back for the umbrella was the
+detour. Bright sunshine for the whole walk was the punchline the
+sky delivered free of charge.
 """
 
 import os
 
-ENTRY = (
+LIMIT = 140
+LINE = (
     "Sorry I'm late — I left early to beat the rain, went back for my "
     "umbrella, and walked here in bright sunshine."
 )
 
 
-def main() -> None:
-    assert 1 <= len(ENTRY) <= 140, len(ENTRY)
-    out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
-    parent = os.path.dirname(out)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+def check(line):
+    if not line.strip():
+        raise ValueError("the excuse must not be blank")
+    if len(line) > LIMIT:
+        raise ValueError(f"excuse is {len(line)} chars, limit is {LIMIT}")
+    if "\n" in line:
+        raise ValueError("the excuse must stay on one line")
+    return line
+
+
+def destination():
+    # ENTRY_OUT exists so the line can be proof-read locally;
+    # grading always reads the default path.
+    return os.environ.get("ENTRY_OUT", "/output/entry.txt")
+
+
+def main():
+    text = check(LINE)
+    path = destination()
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
 
 
 if __name__ == "__main__":
